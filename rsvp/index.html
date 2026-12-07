@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NoFuss Presentation RSVP</title>
+<meta name="claude:search" content="A phone-sized party invite you open from a QR code. Colorful Pip characters fall and fill the screen, an invite card asks you to RSVP, then an event page opens like a Partiful invite. Moments later a burst of group-chat texts arrives from guests who are running late or not coming.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter+Tight:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
+<style>
+/* VOICE: a friend's party invite, playful, then quietly deflating as the excuses roll in.
+   IDEA: the real phone moment: invite, event page, group chat lighting up.
+   PICTURE: a screen-filling pile of NoFuss Pips; later, a stack of lock-screen texts.
+   COLOUR and TYPE: NoFuss brand on burgundy for the invite, near-black for the event page and chat; Archivo / Inter Tight / DM Sans.
+   LAYOUT: one phone screen; on desktop the same screen sits in a phone frame. */
+:root{color-scheme:dark;--rust:#B2432A;--burg:#751439;--burgDeep:#4A0D25;--yellow:#F5BF55;--butter:#FDF6BD;--orange:#E2603E;--olive:#B6AC56;--blue:#546B9E;--blueDeep:#2F3F66;--blueLight:#C9D4EC;--pink:#E94871;--ink:#12171A;--white:#FAF9F5;--chat:#0E1113;--night:#0B0D0F;--soft:#B9C1CF;--card:rgba(250,249,245,.06);--bubble:#2A3036;
+  --head:"Inter Tight",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;--mark:"Archivo","Inter Tight",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--white);font:16px/1.45 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.stage{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:grid;place-items:center;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.phone{position:relative;width:min(390px,calc((100dvh - 40px)*390/844));aspect-ratio:390/844;border-radius:46px;overflow:hidden;background:var(--burg);box-shadow:0 0 0 10px #0b0e10,0 0 0 11px #2a3036,0 30px 80px rgba(0,0,0,.55);isolation:isolate}
+@media (max-width:520px){.stage{padding:0}.phone{width:100vw;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}}
+.scr{position:absolute;inset:0;transition:transform .55s cubic-bezier(.2,.9,.25,1),opacity .4s}
+.off-down{transform:translateY(100%)}.off-right{transform:translateX(100%)}.dim{transform:translateX(-22%);opacity:.6}
+
+/* 1 · Pips falling */
+#drop{background:var(--burg);overflow:hidden;isolation:isolate;z-index:1}#ev{z-index:2}#ch{z-index:3}
+.pip{position:absolute;left:0;top:0;will-change:transform}
+.pip svg{display:block;width:100%;height:100%;overflow:visible}
+.pip svg.blink .e{transform-box:fill-box;transform-origin:center;animation:blink var(--b) infinite var(--d)}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+.card{z-index:300;position:absolute;left:18px;right:18px;bottom:22px;background:var(--ink);color:var(--butter);border-radius:28px;padding:24px 22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:translateY(130%);transition:transform .7s cubic-bezier(.2,1.25,.35,1)}
+.card.in{transform:none}
+.card .k{font:800 15px/1 var(--head);color:var(--yellow);margin:0 0 10px}
+.card h1{font:900 clamp(30px,9.4vw,38px)/1.02 var(--head);margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.card p{margin:0;font-size:15.5px;font-weight:600}
+.card .when{color:var(--yellow)}.card .who{color:var(--pink)}
+.rsvp{margin-top:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rsvp span{grid-column:1/-1;font:700 13px/1 var(--head);color:var(--blueLight);margin-bottom:2px}
+.rsvp button{min-height:54px;border-radius:16px;font:800 15px/1.1 var(--head);display:grid;place-items:center;gap:2px;padding:8px 4px;transition:transform .12s}
+.rsvp button:active{transform:scale(.95)}
+.rsvp i{font-style:normal;font-size:18px;line-height:1}
+.go{background:var(--yellow);color:var(--ink)}.mb{background:var(--blue);color:var(--white)}.no{background:var(--burg);color:var(--butter)}
+
+/* 2 · event page */
+#ev{background:var(--night);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.evin{padding:16px 18px 40px;display:grid;gap:18px}
+.poster{position:relative;aspect-ratio:4/4.4;border-radius:24px;overflow:hidden;background:var(--burg);color:var(--butter);padding:22px}
+.poster .t{font:900 15px/1 var(--head);letter-spacing:.02em;color:var(--yellow)}
+.poster .w{font:900 clamp(58px,19vw,84px)/.86 var(--mark);letter-spacing:-.045em;margin-top:14px}
+.poster .s{font:800 17px/1.15 var(--head);margin-top:10px;max-width:12ch}
+.poster .d{position:absolute;right:20px;top:22px;text-align:right;font:900 15px/1.15 var(--head)}
+.poster .pp{position:absolute;left:0;right:0;bottom:-6px;height:44%}
+.poster .pp svg{position:absolute;bottom:0}
+.title h2{font:900 34px/1.04 var(--head);letter-spacing:-.02em;margin:0;color:var(--butter);text-wrap:balance}
+.title p{margin:8px 0 0;color:var(--soft);font-size:15px}
+.chip{justify-self:start;display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:var(--ink);font:800 14px/1 var(--head);padding:11px 14px;border-radius:999px}
+.rows{display:grid;gap:2px;border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);padding:14px}
+.ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--blue)}
+.ic.cal{background:var(--butter);color:var(--burg);font:900 11px/1 var(--head);text-align:center;display:grid;align-content:center;gap:2px}
+.ic.cal b{font-size:18px;color:var(--ink)}
+.row b{display:block;font:700 16px/1.25 var(--head);color:var(--butter)}
+.row span{color:var(--soft);font-size:14px}
+h3{font:800 19px/1.2 var(--head);margin:6px 0 0;color:var(--butter)}
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.counts div{border-radius:18px;padding:14px 12px;background:var(--card)}
+.counts b{display:block;font:900 30px/1 var(--head);color:var(--yellow)}
+.counts div:nth-child(2) b{color:var(--blueLight)}.counts div:nth-child(3) b{color:var(--orange)}
+.counts span{font-size:14px;color:var(--soft)}
+.faces{display:flex;flex-wrap:wrap;gap:6px}
+.faces svg{width:38px;height:38px}
+.faces .more{width:38px;height:38px;border-radius:50%;background:rgba(250,249,245,.1);display:grid;place-items:center;font:800 12px/1 var(--head);color:var(--butter)}
+.hosts{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px}
+.hosts .st{display:flex}.hosts .st svg{width:34px;height:34px;margin-right:-8px}
+.about{margin:0;color:var(--soft);font-size:15px}
+
+/* 3 · notifications */
+#nt{position:absolute;left:10px;right:10px;top:10px;z-index:20;display:grid;gap:7px;pointer-events:none}
+.nb{pointer-events:auto;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;padding:11px 13px;border-radius:20px;background:rgba(250,249,245,.86);color:var(--ink);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(0,0,0,.28);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.nb .ap{width:38px;height:38px;border-radius:10px;background:var(--yellow);display:grid;place-items:center}
+.nb b{display:block;font:700 14px/1.2 var(--head)}
+.nb span{display:block;font-size:13.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2a3036}
+.nb em{font-style:normal;font-size:12px;color:#5b5a52;align-self:start}
+@keyframes pop{from{transform:translateY(-40px) scale(.9);opacity:0}}
+.hint{justify-self:center;margin-top:4px;background:var(--ink);color:var(--butter);font:700 13px/1 var(--head);padding:9px 14px;border-radius:999px;animation:pulse 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+/* 4 · group chat */
+#ch{background:var(--chat);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.chh{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:8px 8px 10px;background:rgba(42,48,54,.92);border-bottom:1px solid rgba(201,212,236,.12)}
+.chh .back{width:44px;height:44px;display:grid;place-items:center;color:var(--yellow)}
+.chh .mid{text-align:center;display:grid;justify-items:center;gap:3px}
+.chh .st{display:flex}.chh .st svg{width:28px;height:28px;margin:0 -5px}
+.chh b{font:700 13px/1.2 var(--head);color:var(--butter)}
+.chh small{font-size:11px;color:var(--blueLight)}
+.msgs{overflow-y:auto;padding:14px 12px 18px;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain}
+.ts{align-self:center;font-size:11.5px;color:#8C96A0;margin:12px 0 4px}
+.ts b{font-weight:600;color:#B3BCC5}
+.m{display:grid;grid-template-columns:28px minmax(0,1fr);gap:7px;align-items:end;max-width:86%;animation:in .35s cubic-bezier(.2,1.2,.4,1) both}
+.m svg{width:28px;height:28px}
+.m .nm{font-size:11.5px;color:#8C96A0;margin:0 0 3px 12px}
+.m .bb{background:var(--bubble);color:var(--white);padding:9px 13px;border-radius:19px 19px 19px 6px;font-size:15.5px;line-height:1.32;overflow-wrap:anywhere}
+.m .rq{font-size:12.5px;color:#B3BCC5;border-left:2px solid var(--yellow);padding:2px 0 2px 8px;margin:0 0 4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes in{from{transform:translateY(10px) scale(.96);opacity:0}}
+.typing{display:flex;gap:4px;padding:12px 14px;background:var(--bubble);border-radius:19px;width:max-content;margin-left:35px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#8C96A0;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-4px);background:var(--blueLight)}}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 12px 10px;background:rgba(42,48,54,.92)}
+.comp .f{border:1px solid rgba(201,212,236,.22);border-radius:999px;padding:9px 14px;color:#8C96A0;font-size:15px}
+.again{background:var(--yellow);color:var(--ink);font:800 14px/1 var(--head);padding:11px 14px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){.scr,.card,.nb,.m,.hint,.pip .e{transition:none!important;animation:none!important}}
+</style>
+
+<div class="stage"><div class="phone" id="ph">
+  <section class="scr" id="drop" aria-label="You are invited">
+    <div id="pile" aria-hidden="true"></div>
+    <div class="card" id="card" role="dialog" aria-labelledby="ct">
+      <p class="k">You are invited!</p>
+      <h1 id="ct">NoFuss Presentation</h1>
+      <p class="when">Dec 8, 5PM · UC, UL105</p>
+      <p class="who">Hosted by Ethan, Mariam, Ilto</p>
+      <div class="rsvp"><span>RSVP</span>
+        <button class="go" data-r="go"><i>👍</i>Going</button>
+        <button class="mb" data-r="mb"><i>🤔</i>Maybe</button>
+        <button class="no" data-r="no"><i>😢</i>Can't go</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr off-down" id="ev" aria-label="Event page">
+    <div class="evin">
+      <div class="poster" aria-label="NoFuss presentations poster">
+        <div class="t">PARSONS · AI AGENTS</div>
+        <div class="d">DEC 8<br>5 PM</div>
+        <div class="w">No<br>Fuss</div>
+        <div class="s">final presentations</div>
+        <div class="pp" id="pp"></div>
+      </div>
+      <div class="title"><h2>NoFuss Presentation</h2><p>Final presentations · Parsons, AI Agents</p></div>
+      <div class="chip" id="chip">You're going</div>
+      <div class="rows">
+        <div class="row"><div class="ic cal">DEC<b>8</b></div><div><b>Tuesday, December 8</b><span>5:00 PM</span></div></div>
+        <div class="row"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FDF6BD" stroke-width="2.2"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><b>UC, UL105</b><span>University Center · 63 Fifth Ave, New York, NY 10003</span></div></div>
+      </div>
+      <div class="hosts"><div class="st" id="hostFaces"></div><span>Hosted by <b style="color:var(--butter)">Ethan, Mariam, Ilto</b></span></div>
+      <h3>Who's coming</h3>
+      <div class="counts"><div><b>30</b><span>going</span></div><div><b>5</b><span>maybe</span></div><div><b>2</b><span>can't go</span></div></div>
+      <div class="faces" id="faces"></div>
+      <h3>About</h3>
+      <p class="about">Come see what we built this semester. Snacks, drinks and a demo you can try on your own phone. Doors at 5, we start on time. Probably.</p>
+    </div>
+  </section>
+
+  <section class="scr off-right" id="ch" aria-label="Group chat">
+    <div class="chh"><button class="back" id="back" aria-label="Back to the event"><svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M11 2 3 11l8 9"/></svg></button>
+      <div class="mid"><div class="st" id="chFaces"></div><b>NoFuss pres 🎉</b><small>37 people</small></div><span></span></div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="comp"><div class="f">Message</div><button class="again" id="again">Replay</button></div>
+  </section>
+
+  <div id="nt" aria-live="polite"></div>
+</div></div>
+
+<script>
+{
+const C = { yellow:'#F5BF55', orange:'#E2603E', olive:'#B6AC56', blue:'#546B9E', pink:'#E94871', burg:'#751439' };
+const EYE = { yellow:'#12171A', orange:'#12171A', olive:'#12171A', pink:'#12171A', blue:'#FDF6BD', burg:'#FDF6BD' };
+const SH = ['circle','square','arch'];
+const DROP_SH = ['circle','square','arch','circle','square','arch','half']; // half circles less often: they leave more gaps
+function pip(shape, color, cls) {
+  const f = C[color], e = EYE[color];
+  const line = '';
+  const body = shape === 'circle' ? `<circle cx="60" cy="60" r="46" fill="${f}"${line}/>`
+    : shape === 'square' ? `<rect x="14" y="17" width="92" height="86" rx="26" fill="${f}"${line}/>`
+    : shape === 'half' ? `<path d="M8 96a52 46 0 0 1 104 0v4a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z" fill="${f}"${line}/>`
+    : `<path d="M14 60a46 46 0 0 1 92 0v38a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="${f}"${line}/>`;
+  const ey = shape === 'square' ? 55 : shape === 'half' ? 78 : 58;
+  return `<svg viewBox="0 0 120 120"${cls ? ` class="${cls}"` : ''} aria-hidden="true">${body}<circle class="e" cx="46" cy="${ey}" r="5.5" fill="${e}"/><circle class="e" cx="74" cy="${ey}" r="5.5" fill="${e}"/></svg>`;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ph = $('ph'), pile = $('pile'), card = $('card'), drop = $('drop'), ev = $('ev'), ch = $('ch'), nt = $('nt'), msgs = $('msgs');
+const timers = []; const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+let raf = 0, pips = [];
+
+// ---- 1 · Pips fall and fill the screen
+function build() {
+  pile.innerHTML = ''; pips = [];
+  const W = ph.clientWidth, H = ph.clientHeight, k = W / 390;
+  const colors = Object.keys(C);
+  let base = H + 8 * k, row = 0;
+  while (base > -40 * k) {
+    let x = rnd(-30, -6) * k;
+    while (x < W) {
+      const s = rnd(66, 98) * k;
+      const p = { x, y: base - s + rnd(-6, 8) * k, s, r: rnd(-14, 14), delay: row * 0.065 + rnd(0, 0.15), fall: rnd(0.5, 0.75),
+        bounce: rnd(10, 26) * k, period: rnd(0.22, 0.32), decay: rnd(0.14, 0.24), spin: rnd(-50, 50), drift: rnd(-30, 30) * k, squash: rnd(0.08, 0.16) };
+      const el = document.createElement('div'); el.className = 'pip';
+      el.style.cssText = `width:${s}px;height:${s}px;left:${x}px;top:${p.y}px;z-index:${100 - row}`;
+      // pick a color that no touching Pip has (same row, or the 2 rows below), so same colors don't merge
+      const cx = x + s / 2;
+      const cy = p.y + s / 2, score = {};
+      colors.forEach(c => score[c] = Math.random() * 0.01);
+      for (const q of pips) {
+        if (q.row < row - 3) continue;
+        const d = Math.hypot(q.x + q.s / 2 - cx, q.y + q.s / 2 - cy), reach = (q.s + s) / 2 + 14 * k;
+        if (d < reach) score[q.c] += 1 + (reach - d) / reach * 3; // closer neighbors count more
+      }
+      p.c = colors.reduce((m, c) => score[c] < score[m] ? c : m, colors[0]); p.row = row;
+      el.innerHTML = pip(pick(DROP_SH), p.c);
+      if (Math.random() < 0.13) { const v = el.firstChild; v.classList.add('blink'); v.style.setProperty('--b', rnd(3.2, 6.5).toFixed(2) + 's'); v.style.setProperty('--d', rnd(1.5, 6).toFixed(2) + 's'); }
+      pile.appendChild(el); p.el = el; pips.push(p);
+      x += s * rnd(0.56, 0.7); // ~30 more Pips than Pips Say Hi
+    }
+    base -= 48 * k + rnd(-4, 4) * k; row++;  // same density as the Pips Say Hi opener
+  }
+}
+function state(p, t) {
+  const lt = t - p.delay, startY = -(p.y + p.s + 60);
+  if (lt <= 0) return [p.drift, startY, p.r + p.spin, 1, 1];
+  if (lt < p.fall) { const u = lt / p.fall, e = u * u; return [p.drift * (1 - u) * (1 - u), startY * (1 - e), p.r + p.spin * (1 - e), 1 - .04 * e, 1 + .06 * e]; }
+  const a = lt - p.fall, env = Math.exp(-a / p.decay);
+  const hop = -p.bounce * env * Math.abs(Math.sin(Math.PI * a / p.period));
+  const wob = p.spin * .15 * env * Math.sin(2 * Math.PI * a / (p.period * 1.3));
+  const sq = p.squash * Math.exp(-a / .09);
+  return [0, hop, p.r + wob, 1 + sq * .8, 1 - sq];
+}
+function paint(t) {
+  for (const p of pips) { const [dx, dy, r, sx, sy] = state(p, t); p.el.style.transform = `translate(${dx}px,${dy}px) rotate(${r}deg) scale(${sx},${sy})`; p.el.style.transformOrigin = '50% 100%'; }
+}
+function runDrop() {
+  build();
+  if (reduce) { paint(99); card.classList.add('in'); return; }
+  paint(0); const t0 = performance.now(), end = Math.max(...pips.map(p => p.delay + p.fall + 1.2));
+  const tick = now => { const t = (now - t0) / 1000; paint(t); if (t < end) raf = requestAnimationFrame(tick); };
+  raf = requestAnimationFrame(tick);
+  later(() => card.classList.add('in'), 2000);
+}
+
+// ---- 2 · event page
+$('pp').innerHTML = [['arch','yellow',-8,96],['circle','orange',22,84],['square','blue',44,100],['circle','yellow',66,78],['arch','orange',82,92]]
+  .map(([s, c, l, w]) => pip(s, c).replace('<svg', `<svg style="left:${l}%;width:${w}px;height:${w}px"`)).join('');
+const faceCols = ['yellow','orange','olive','blue','pink','yellow','blue','orange','olive','pink','yellow','blue','orange'];
+$('faces').innerHTML = faceCols.map((c, i) => pip(SH[i % 3], c)).join('') + '<div class="more">+17</div>';
+$('hostFaces').innerHTML = pip('circle','yellow') + pip('arch','orange') + pip('square','blue');
+$('chFaces').innerHTML = pip('circle','pink') + pip('arch','yellow') + pip('square','blue');
+const CHIP = { go: "You're going 🎉", mb: 'You said maybe', no: "You can't go" };
+
+// ---- 3 · texts (times run up to the 5PM start)
+const M = [
+  { t:'3:14 PM', n:'Jess', c:'pink', s:'circle', m:"hey, I'm so sorry, something came up 🙏" },
+  { t:'3:55 PM', n:'Marco', c:'blue', s:'square', m:'Hey guys, J train is not running again....' },
+  { t:'3:58 PM', n:'Priya', c:'orange', s:'arch', m:'dude, mta is a mess because of the rain... I think i might be an hour late too..', re:'Marco: Hey guys, J train is not running again....' },
+  { t:'4:21 PM', n:'Theo', c:'olive', s:'circle', m:'is it ok if I come for the second half? 😅' },
+  { t:'4:33 PM', n:'Dana', c:'yellow', s:'square', m:'Guys i forgot it was today:(( sorry and good luck!!' },
+  { t:'4:47 PM', n:'Sam', c:'blue', s:'arch', m:'stuck at work, still trying to make it 😩' },
+  { t:'4:52 PM', n:'Leo', c:'orange', s:'circle', m:'running 20 min late, save me a seat pls' },
+  { t:'5:02 PM', n:'Ana', c:'pink', s:'square', m:'Is anyone there yet?...' },
+  { t:'5:06 PM', n:'Kenji', c:'olive', s:'arch', m:'wait was it UL105 or UL102??' }
+];
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const APP = `<span class="ap">${pip('circle','orange').replace('<svg', '<svg width="28" height="28"')}</span>`;
+const EARLY = 5, NGAP = 2200; // texts 3:14–4:33 arrive as banners; the rest come in live in the chat
+function burst() {
+  nt.innerHTML = '';
+  M.slice(0, EARLY).forEach((x, i) => later(() => {
+    if (ch.dataset.open) return; // the chat is already open: no more banners
+    const b = document.createElement('button'); b.className = 'nb';
+    b.setAttribute('aria-label', `Message from ${x.n} in NoFuss pres: ${x.m}. Open the chat`);
+    b.innerHTML = `${APP}<div><b>${esc(x.n)} · NoFuss pres 🎉</b><span>${esc(x.m)}</span></div><em>now</em>`;
+    b.onclick = openChat; nt.prepend(b);
+    ph.classList.remove('shake'); void ph.offsetWidth; ph.classList.add('shake');
+  }, reduce ? 0 : i * NGAP));
+  later(() => { if (!ch.dataset.open && nt.children.length) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = 'tap to open the group chat'; nt.append(h); } }, (reduce ? 0 : (EARLY - 1) * NGAP) + 900);
+}
+
+// ---- 4 · group chat
+function openChat() {
+  if (ch.dataset.open) return; ch.dataset.open = 1;
+  nt.innerHTML = ''; ch.classList.remove('off-right'); ev.classList.add('dim');
+  msgs.innerHTML = ''; let at = 1600;
+  const add = (x, i) => {
+    const gap = i === 0 || x.t !== '3:58 PM';
+    if (gap) { const ts = document.createElement('div'); ts.className = 'ts'; ts.innerHTML = i === 0 ? `<b>Today</b> ${x.t}` : x.t; msgs.append(ts); }
+    const d = document.createElement('div'); d.className = 'm';
+    d.innerHTML = `${pip(x.s, x.c)}<div><div class="nm">${esc(x.n)}</div>${x.re ? `<div class="rq">↳ ${esc(x.re)}</div>` : ''}<div class="bb">${esc(x.m)}</div></div>`;
+    msgs.append(d); msgs.scrollTop = msgs.scrollHeight;
+  };
+  M.slice(0, EARLY).forEach(add);
+  msgs.querySelectorAll('.m').forEach(m => m.style.animation = 'none');
+  M.slice(EARLY).forEach((x, j) => {
+    const i = EARLY + j, typeMs = reduce ? 0 : 1000;
+    later(() => { const ty = document.createElement('div'); ty.className = 'typing'; ty.innerHTML = '<i></i><i></i><i></i>'; msgs.append(ty); msgs.scrollTop = msgs.scrollHeight; }, at);
+    at += typeMs;
+    later(() => { msgs.querySelector('.typing')?.remove(); add(x, i); }, at);
+    at += reduce ? 0 : 1700;
+  });
+}
+
+// ---- flow
+function choose(r) {
+  $('chip').textContent = CHIP[r];
+  cancelAnimationFrame(raf);
+  ev.scrollTop = 0; ev.classList.remove('off-down');
+  later(burst, reduce ? 300 : 5500);
+}
+document.querySelectorAll('.rsvp button').forEach(b => b.onclick = () => choose(b.dataset.r));
+$('back').onclick = () => { ch.classList.add('off-right'); ev.classList.remove('dim'); delete ch.dataset.open; };
+$('again').onclick = () => {
+  timers.forEach(clearTimeout); timers.length = 0; cancelAnimationFrame(raf);
+  nt.innerHTML = ''; card.classList.remove('in'); delete ch.dataset.open;
+  ch.classList.add('off-right'); ev.classList.remove('dim'); ev.classList.add('off-down');
+  later(runDrop, 450);
+};
+runDrop();
+}
+</script>
